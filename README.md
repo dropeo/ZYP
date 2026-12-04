@@ -89,10 +89,11 @@ Aguarde ~1-2 min para todos os serviços ficarem prontos (healthchecks).
 
 ### 3️⃣ Login
 
-**Credenciais padrão (demo):**
-- **Usuário**: `user`
-- **Senha**: `user-password`
-- **Admin**: `admin` / `admin-password`
+**Credenciais de Demo:**
+- **Ana** (Cliente): `ana` / `atlas2026`
+- **Bruno** (Cliente): `bruno` / `atlas2026`
+- **Carla** (Cliente): `carla` / `atlas2026`
+- **Helena** (Backoffice): `helena` / `atlas2026`
 
 ---
 
