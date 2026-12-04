@@ -1,0 +1,69 @@
+groups:
+  - name: atlas-recording
+    rules:
+      - record: atlas:http_requests:rate5m
+        expr: sum by (job) (rate(http_server_requests_seconds_count{uri!~"/actuator.*"}[5m]))
+
+      - record: atlas:http_errors:ratio5m
+        expr: |
+          sum by (job) (rate(http_server_requests_seconds_count{uri!~"/actuator.*", status=~"5.."}[5m]))
+          /
+          sum by (job) (rate(http_server_requests_seconds_count{uri!~"/actuator.*"}[5m]))
+
+      - record: atlas:http_latency:p95_5m
+        expr: |
+          histogram_quantile(0.95,
+            sum by (job, le) (rate(http_server_requests_seconds_bucket{uri!~"/actuator.*"}[5m])))
+
+  - name: atlas-alerts
+    rules:
+      - alert: ServiceDown
+        expr: up{job=~"atlas-.*"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "{{ $labels.job }} não responde há mais de 1 minuto"
+
+      - alert: LedgerDiscrepancy
+        expr: atlas_ledger_discrepancies > 0
+        for: 0m
+        labels:
+          severity: critical
+        annotations:
+          summary: "A reconciliação do razão encontrou {{ $value }} inconsistências"
+          runbook: "Bloquear novas transferências e comparar accounts.balance com a soma de postings"
+
+      - alert: OutboxBacklog
+        expr: atlas_outbox_oldest_age_seconds > 60
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Há eventos por publicar no Kafka há mais de {{ $value }}s"
+          runbook: "Verificar a ligação do atlas-core ao Kafka; os eventos não se perdem, ficam no outbox"
+
+      - alert: HighErrorRate
+        expr: atlas:http_errors:ratio5m > 0.05
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $labels.job }}: {{ $value | humanizePercentage }} dos pedidos com erro 5xx"
+
+      - alert: SlowRequests
+        expr: atlas:http_latency:p95_5m > 0.5
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $labels.job }}: p95 de {{ $value | humanizeDuration }}"
+
+      - alert: RejectedTransfersSpike
+        expr: sum(increase(atlas_transfers_total{status="REJECTED"}[15m])) > 10
+        for: 0m
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $value }} transferências recusadas nos últimos 15 minutos"
+          runbook: "Pode indicar um ataque de teste de contas ou um limite mal configurado"

@@ -1,0 +1,47 @@
+spring:
+  application:
+    name: atlas-notifications
+  threads:
+    virtual:
+      enabled: true
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/atlas_notifications}
+    username: ${DB_USER:atlas_notifications}
+    password: ${DB_PASSWORD:atlas_notifications}
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP:localhost:9092}
+    consumer:
+      group-id: atlas-notifications
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+
+server:
+  port: 8080
+  shutdown: graceful
+
+management:
+  server:
+    port: 9090
+  endpoints:
+    web:
+      exposure:
+        include: health, prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+atlas:
+  auth:
+    issuer: ${AUTH_ISSUER:http://localhost:8090/auth/realms/atlas}
+    jwk-set-uri: ${AUTH_JWKS:http://localhost:8090/auth/realms/atlas/protocol/openid-connect/certs}
+    audience: atlas-api
+
+logging:
+  structured:
+    format:
+      console: ${LOG_FORMAT:logstash}

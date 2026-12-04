@@ -1,0 +1,45 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: atlas
+
+# PostgreSQL, Kafka e Keycloak são tratados como serviços geridos (ex.: RDS, MSK, operador do
+# Keycloak) e ficam fora destes manifestos; os endereços vêm do ConfigMap e as credenciais do Secret.
+resources:
+  - namespace.yaml
+  - core.yaml
+  - notifications.yaml
+  - web.yaml
+  - ingress.yaml
+  - network-policies.yaml
+
+configMapGenerator:
+  - name: atlas-config
+    literals:
+      - KAFKA_BOOTSTRAP=kafka.messaging.svc.cluster.local:9092
+      - AUTH_ISSUER=https://atlas.example.com/auth/realms/atlas
+      - AUTH_JWKS=http://keycloak.identity.svc.cluster.local:8080/auth/realms/atlas/protocol/openid-connect/certs
+      - CORE_DB_URL=jdbc:postgresql://postgres.data.svc.cluster.local:5432/atlas_core
+      - NOTIFICATIONS_DB_URL=jdbc:postgresql://postgres.data.svc.cluster.local:5432/atlas_notifications
+      - DEMO_DATA=false
+
+# Em produção as credenciais vêm de um gestor de segredos (External Secrets, Sealed Secrets...).
+# secrets.example.env tem apenas os nomes das chaves, com valores de exemplo.
+secretGenerator:
+  - name: atlas-db
+    envs:
+      - secrets.example.env
+
+images:
+  - name: atlas-core
+    newName: ghcr.io/dropeo/atlas-core
+    newTag: latest
+  - name: atlas-notifications
+    newName: ghcr.io/dropeo/atlas-notifications
+    newTag: latest
+  - name: atlas-web
+    newName: ghcr.io/dropeo/atlas-web
+    newTag: latest
+
+labels:
+  - pairs:
+      app.kubernetes.io/part-of: atlas

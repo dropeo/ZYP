@@ -1,0 +1,68 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: notifications
+spec:
+  # Até 3 réplicas consomem em paralelo: o tópico tem 3 partições.
+  replicas: 2
+  revisionHistoryLimit: 5
+  selector:
+    matchLabels: { app: notifications }
+  template:
+    metadata:
+      labels: { app: notifications }
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "9090"
+        prometheus.io/path: /actuator/prometheus
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: notifications
+          image: atlas-notifications
+          ports:
+            - { name: http, containerPort: 8080 }
+            - { name: management, containerPort: 9090 }
+          envFrom:
+            - configMapRef: { name: atlas-config }
+          env:
+            - name: DB_URL
+              valueFrom: { configMapKeyRef: { name: atlas-config, key: NOTIFICATIONS_DB_URL } }
+            - name: DB_USER
+              valueFrom: { secretKeyRef: { name: atlas-db, key: NOTIFICATIONS_DB_USER } }
+            - name: DB_PASSWORD
+              valueFrom: { secretKeyRef: { name: atlas-db, key: NOTIFICATIONS_DB_PASSWORD } }
+          resources:
+            requests: { cpu: 100m, memory: 320Mi }
+            limits: { memory: 448Mi }
+          startupProbe:
+            httpGet: { path: /actuator/health/liveness, port: management }
+            periodSeconds: 5
+            failureThreshold: 30
+          livenessProbe:
+            httpGet: { path: /actuator/health/liveness, port: management }
+          readinessProbe:
+            httpGet: { path: /actuator/health/readiness, port: management }
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: [ALL] }
+          volumeMounts:
+            - { name: tmp, mountPath: /tmp }
+      volumes:
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: notifications
+spec:
+  selector: { app: notifications }
+  ports:
+    - { name: http, port: 8080, targetPort: http }

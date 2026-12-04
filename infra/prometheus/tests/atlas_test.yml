@@ -1,0 +1,100 @@
+# Testes das regras de alerta: correr com
+#   docker run --rm -v ./infra/prometheus:/p --entrypoint promtool prom/prometheus:v3.16.0 test rules /p/tests/atlas_test.yml
+rule_files:
+  - ../rules/atlas.yml
+
+evaluation_interval: 1m
+fuzzy_compare: true
+
+tests:
+  - name: serviço em baixo dispara só depois de um minuto
+    interval: 1m
+    input_series:
+      - series: 'up{job="atlas-core"}'
+        values: "1 0 0 0"
+      - series: 'up{job="atlas-notifications"}'
+        values: "1 1 1 1"
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: ServiceDown
+        exp_alerts: []
+      - eval_time: 2m
+        alertname: ServiceDown
+        exp_alerts:
+          - exp_labels: { severity: critical, job: atlas-core }
+            exp_annotations:
+              summary: "atlas-core não responde há mais de 1 minuto"
+
+  - name: inconsistência no razão é crítica e imediata
+    interval: 1m
+    input_series:
+      - series: 'atlas_ledger_discrepancies{job="atlas-core"}'
+        values: "0 0 2"
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: LedgerDiscrepancy
+        exp_alerts: []
+      - eval_time: 2m
+        alertname: LedgerDiscrepancy
+        exp_alerts:
+          - exp_labels: { severity: critical, job: atlas-core }
+            exp_annotations:
+              summary: "A reconciliação do razão encontrou 2 inconsistências"
+              runbook: "Bloquear novas transferências e comparar accounts.balance com a soma de postings"
+
+  - name: outbox atrasado
+    interval: 1m
+    input_series:
+      - series: 'atlas_outbox_oldest_age_seconds{job="atlas-core"}'
+        values: "0 30 90 150 210"
+    alert_rule_test:
+      - eval_time: 2m
+        alertname: OutboxBacklog
+        exp_alerts: []
+      - eval_time: 4m
+        alertname: OutboxBacklog
+        exp_alerts:
+          - exp_labels: { severity: warning, job: atlas-core }
+            exp_annotations:
+              summary: "Há eventos por publicar no Kafka há mais de 210s"
+              runbook: "Verificar a ligação do atlas-core ao Kafka; os eventos não se perdem, ficam no outbox"
+
+  - name: taxa de erros acima de 5% durante 5 minutos
+    interval: 1m
+    input_series:
+      - series: 'http_server_requests_seconds_count{job="atlas-core", uri="/api/transfers", status="201"}'
+        values: "0+90x15"
+      - series: 'http_server_requests_seconds_count{job="atlas-core", uri="/api/transfers", status="500"}'
+        values: "0+10x15"
+      - series: 'http_server_requests_seconds_count{job="atlas-core", uri="/actuator/health", status="500"}'
+        values: "0+1000x15"
+    promql_expr_test:
+      - expr: atlas:http_errors:ratio5m
+        eval_time: 10m
+        exp_samples:
+          - labels: 'atlas:http_errors:ratio5m{job="atlas-core"}'
+            value: 0.1
+    alert_rule_test:
+      - eval_time: 12m
+        alertname: HighErrorRate
+        exp_alerts:
+          - exp_labels: { severity: warning, job: atlas-core }
+            exp_annotations:
+              summary: "atlas-core: 10% dos pedidos com erro 5xx"
+
+  - name: muitas transferências recusadas
+    interval: 1m
+    input_series:
+      - series: 'atlas_transfers_total{job="atlas-core", status="REJECTED"}'
+        values: "0 2 4 6 14"
+    alert_rule_test:
+      - eval_time: 3m
+        alertname: RejectedTransfersSpike
+        exp_alerts: []
+      - eval_time: 4m
+        alertname: RejectedTransfersSpike
+        exp_alerts:
+          - exp_labels: { severity: warning }
+            exp_annotations:
+              summary: "14 transferências recusadas nos últimos 15 minutos"
+              runbook: "Pode indicar um ataque de teste de contas ou um limite mal configurado"

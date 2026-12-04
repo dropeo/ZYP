@@ -1,0 +1,68 @@
+spring:
+  application:
+    name: atlas-core
+  threads:
+    virtual:
+      enabled: true
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/atlas_core}
+    username: ${DB_USER:atlas_core}
+    password: ${DB_PASSWORD:atlas_core}
+    hikari:
+      maximum-pool-size: 20
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP:localhost:9092}
+    producer:
+      acks: all
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      properties:
+        enable.idempotence: true
+        delivery.timeout.ms: 10000
+        request.timeout.ms: 5000
+        max.block.ms: 5000
+
+server:
+  port: 8080
+  shutdown: graceful
+  forward-headers-strategy: framework
+
+management:
+  server:
+    port: 9090
+  endpoints:
+    web:
+      exposure:
+        include: health, prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+  metrics:
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+
+springdoc:
+  api-docs:
+    path: /api/docs/openapi.json
+  swagger-ui:
+    path: /api/docs
+
+atlas:
+  demo-data: ${DEMO_DATA:true}
+  auth:
+    issuer: ${AUTH_ISSUER:http://localhost:8090/auth/realms/atlas}
+    jwk-set-uri: ${AUTH_JWKS:http://localhost:8090/auth/realms/atlas/protocol/openid-connect/certs}
+    audience: atlas-api
+  risk:
+    review-above: 5000.00
+    new-beneficiary-review-above: 1000.00
+    daily-limit: 10000.00
+    velocity-max-transfers: 5
+    velocity-window: 10m
+
+logging:
+  structured:
+    format:
+      console: ${LOG_FORMAT:logstash}
