@@ -1,8 +1,8 @@
 # Atlas 🏦
 
-**Sistema de banca digital com transferências, contas e monitorização em tempo real**
+**Digital Banking Platform — Accounts, Transfers & Real-Time Compliance**
 
-> Uma plataforma completa de gestão bancária com arquitetura em microsserviços, segurança OAuth2 e dashboards de monitorização via Grafana.
+> A production-grade banking system with double-entry accounting, risk analysis engine, and comprehensive audit trail. Built for scalability with microservices architecture, OAuth2/Keycloak security, and Kafka event streaming.
 
 ---
 

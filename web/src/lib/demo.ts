@@ -248,7 +248,16 @@ function route(db: Db, user: string, method: string, url: URL, body: Record<stri
 export async function demoFetch(path: string, init: RequestInit = {}): Promise<Response> {
   await new Promise((r) => setTimeout(r, 120))
   const auth = new Headers(init.headers).get('Authorization') ?? ''
-  const user = auth.startsWith('Bearer demo.') ? auth.slice(12).split('.')[0]! : ''
+  let user = ''
+  if (auth.startsWith('Bearer demo.')) {
+    try {
+      const payload = auth.slice(12).split('.')[1]!
+      const decoded = JSON.parse(atob(payload.replace(/-/g, '+').replace(/_/g, '/')))
+      user = decoded.preferred_username || ''
+    } catch {
+      // invalid token
+    }
+  }
   if (!DEMO_USERS[user]) return new Response(null, { status: 401 })
   const db = load()
   try {
