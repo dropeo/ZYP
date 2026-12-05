@@ -163,6 +163,10 @@ npm run lint      # ESLint
 
 ## 📋 Features
 
+### Reconciliação
+- Cada transferência é registrada em partidas dobradas: o que sai de uma conta entra noutra.
+- A reconciliação confirma que nenhum dinheiro foi criado nem perdido; corre a cada minuto e alimenta um alerta no Prometheus (no backoffice há o botão "Verificar agora").
+
 ### Gestão de Contas
 - Criar contas com IBAN
 - Verificação de IBAN (Modulo 97)

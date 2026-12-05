@@ -225,8 +225,7 @@ function Ledger() {
         </>
       )}
       <p className="muted small">
-        Cada transferência é registrada em partidas dobradas: o que sai de uma conta entra noutra. A reconciliação
-        confirma que nenhum dinheiro foi criado nem perdido. Corre também a cada minuto e alimenta um alerta no Prometheus.
+        Confirma que o total que saiu das contas é igual ao total que entrou.
       </p>
       <button className="button" onClick={report.reload}>Verificar agora</button>
     </section>

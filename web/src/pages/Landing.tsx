@@ -30,8 +30,7 @@ export function Landing() {
           controle de risco em tempo real.
         </h1>
         <p className="lead">
-          Contas, transferências com análise de risco, extratos e backoffice. Razão em partidas dobradas, eventos
-          em Kafka e login com Keycloak.
+          Contas, transferências e extratos num só lugar, com cada movimento verificado antes de sair.
         </p>
         <button className="button primary large" onClick={IS_DEMO ? () => demoLogin('ana') : start} disabled={state === 'busy'}>
           {state === 'busy' ? 'Abrindo…' : 'Entrar'}
