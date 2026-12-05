@@ -1,4 +1,7 @@
 import { userManager } from './auth'
+import { demoFetch } from './demo'
+
+export const DEMO = import.meta.env.VITE_DEMO === 'true'
 
 export class ApiError extends Error {
   constructor(
@@ -11,12 +14,14 @@ export class ApiError extends Error {
   }
 }
 
+const http = (path: string, init: RequestInit = {}) => (DEMO ? demoFetch(path, init) : fetch(path, init))
+
 async function request(path: string, init: RequestInit = {}): Promise<Response> {
   const user = await userManager.getUser()
   const headers = new Headers(init.headers)
   if (user) headers.set('Authorization', `Bearer ${user.access_token}`)
   if (init.body && !headers.has('Content-Type')) headers.set('Content-Type', 'application/json')
-  const res = await fetch(path, { ...init, headers })
+  const res = await http(path, { ...init, headers })
   if (res.status === 401) {
     await userManager.removeUser()
     await userManager.signinRedirect()
