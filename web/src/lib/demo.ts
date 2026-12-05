@@ -249,14 +249,11 @@ export async function demoFetch(path: string, init: RequestInit = {}): Promise<R
   await new Promise((r) => setTimeout(r, 120))
   const auth = new Headers(init.headers).get('Authorization') ?? ''
   let user = ''
-  if (auth.startsWith('Bearer demo.')) {
-    try {
-      const payload = auth.slice(12).split('.')[1]!
-      const decoded = JSON.parse(atob(payload.replace(/-/g, '+').replace(/_/g, '/')))
-      user = decoded.preferred_username || ''
-    } catch {
-      // invalid token
-    }
+  try {
+    const payload = auth.replace(/^Bearer /, '').split('.')[1]!
+    user = JSON.parse(atob(payload.replace(/-/g, '+').replace(/_/g, '/'))).preferred_username ?? ''
+  } catch {
+    // missing or malformed token → 401 below
   }
   if (!DEMO_USERS[user]) return new Response(null, { status: 401 })
   const db = load()
