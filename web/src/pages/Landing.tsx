@@ -33,30 +33,27 @@ export function Landing() {
           Contas, transferências com análise de risco, extratos e backoffice. Razão em partidas dobradas, eventos
           em Kafka e login com Keycloak.
         </p>
-        {!IS_DEMO && (
-          <button className="button primary large" onClick={start} disabled={state === 'busy'}>
-            {state === 'busy' ? 'A abrir…' : 'Entrar'}
-          </button>
-        )}
+        <button className="button primary large" onClick={IS_DEMO ? () => demoLogin('ana') : start} disabled={state === 'busy'}>
+          {state === 'busy' ? 'A abrir…' : 'Entrar'}
+        </button>
         {state === 'error' && (
           <p className="login-error" role="alert">O serviço de autenticação ainda está a arrancar. Tente novamente dentro de instantes.</p>
         )}
-        <section className="demo-users" aria-label="Contas de demonstração">
-          <h2>{IS_DEMO ? 'Escolha um perfil para explorar' : 'Contas de demonstração'}</h2>
+        <details className="demo-users">
+          <summary>perfis de demonstração</summary>
           <ul>
             {DEMO.map((d) => (
               <li key={d.user}>
                 {IS_DEMO ? (
-                  <button className="button primary" onClick={() => demoLogin(d.user)}>Entrar como {d.user}</button>
+                  <button className="link" onClick={() => demoLogin(d.user)}>{d.user}</button>
                 ) : (
                   <span><code>{d.user}</code> / <code>atlas2026</code></span>
                 )}
-                <span className="pill">{d.role}</span>
-                <span className="muted small">{d.note}</span>
+                <span className="muted small">{d.role} · {d.note}</span>
               </li>
             ))}
           </ul>
-        </section>
+        </details>
       </main>
       <footer className="landing-foot muted small">Banco fictício, criado para demonstração. Nenhum dinheiro é real.</footer>
     </div>

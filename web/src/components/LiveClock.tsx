@@ -4,7 +4,7 @@ import { currentWeather, describe, type Weather } from '../lib/weather'
 
 const WEATHER_REFRESH_MS = 15 * 60 * 1000
 
-/** Pequeno ecrã retro: luz vermelha a piscar, hora ao segundo e o tempo no local. */
+/** Hora ao segundo e o tempo no local, em tom discreto. */
 export function LiveClock({ now: initial }: { now?: Date }) {
   const [now, setNow] = useState(() => initial ?? new Date())
   const [weather, setWeather] = useState<Weather | null>(null)
@@ -41,9 +41,6 @@ export function LiveClock({ now: initial }: { now?: Date }) {
       }
     >
       <span className="live-dot" aria-hidden="true" />
-      <span className="live-tag" aria-hidden="true">
-        LIVE
-      </span>
       <time className="live-time" dateTime={now.toISOString()} aria-hidden="true">
         {clock(now)}
       </time>
