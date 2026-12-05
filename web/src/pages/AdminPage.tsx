@@ -74,7 +74,7 @@ function ReviewQueue({ onChange }: { onChange: () => void }) {
   const decide = async (id: string, action: 'approve' | 'reject') => {
     let body: string | undefined
     if (action === 'reject') {
-      const note = window.prompt('Motivo da recusa (fica registado na auditoria):')
+      const note = window.prompt('Motivo da recusa (fica registrado na auditoria):')
       if (!note?.trim()) return
       body = JSON.stringify({ note: note.trim() })
     }
@@ -124,7 +124,7 @@ function ReviewQueue({ onChange }: { onChange: () => void }) {
         <h2>Atividade recente</h2>
         <table className="table">
           <thead>
-            <tr><th>Data</th><th>Cliente</th><th>Beneficiário</th><th className="num">Montante</th><th>Estado</th></tr>
+            <tr><th>Data</th><th>Cliente</th><th>Beneficiário</th><th className="num">Valor</th><th>Estado</th></tr>
           </thead>
           <tbody>
             {recent.data?.map(({ transfer: t, customer }) => (
@@ -184,7 +184,7 @@ function Audit() {
   const log = useAsync(() => api<AuditEntry[]>('/api/admin/audit?limit=200'))
   return (
     <section className="card">
-      <p className="muted small">Registo só de escrita: a base de dados recusa alterações e remoções.</p>
+      <p className="muted small">Registro só de escrita: a base de dados recusa alterações e remoções.</p>
       <table className="table">
         <thead>
           <tr><th>Quando</th><th>Quem</th><th>Ação</th><th>Alvo</th><th>Detalhes</th></tr>
@@ -217,7 +217,7 @@ function Ledger() {
             <span>Verificado às {dateTime(r.checkedAt)}</span>
           </div>
           <dl className="summary">
-            <dt>Lançamentos verificados</dt><dd>{r.entries.toLocaleString('pt-PT')}</dd>
+            <dt>Lançamentos verificados</dt><dd>{r.entries.toLocaleString('pt-BR')}</dd>
             <dt>Lançamentos que não somam zero</dt><dd>{r.unbalancedEntries}</dd>
             <dt>Soma de todos os movimentos</dt><dd>{eur(r.ledgerTotal)}</dd>
             <dt>Contas com saldo diferente dos movimentos</dt><dd>{r.mismatchedAccounts.length}</dd>
@@ -225,7 +225,7 @@ function Ledger() {
         </>
       )}
       <p className="muted small">
-        Cada transferência é registada em partidas dobradas: o que sai de uma conta entra noutra. A reconciliação
+        Cada transferência é registrada em partidas dobradas: o que sai de uma conta entra noutra. A reconciliação
         confirma que nenhum dinheiro foi criado nem perdido. Corre também a cada minuto e alimenta um alerta no Prometheus.
       </p>
       <button className="button" onClick={report.reload}>Verificar agora</button>

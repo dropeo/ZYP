@@ -22,7 +22,7 @@ describe('MonthlyChart', () => {
     fireEvent.mouseEnter(container.querySelectorAll('rect')[1]!)
     const tooltip = container.querySelector('.chart-tooltip')!
     expect(tooltip).toHaveTextContent(/novembro de 2026/)
-    expect(tooltip).toHaveTextContent(/2610,00\s€/)
-    expect(tooltip).toHaveTextContent(/-160,00\s€/)
+    expect(tooltip).toHaveTextContent(/€\s2\.610,00/)
+    expect(tooltip).toHaveTextContent(/-€\s160,00/)
   })
 })

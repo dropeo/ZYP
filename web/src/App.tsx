@@ -89,7 +89,7 @@ export function App() {
       ) : roles.includes('customer') ? (
         <CustomerApp name={name} />
       ) : (
-        <div className="page"><div className="notice error">Este utilizador não tem acesso ao Atlas.</div></div>
+        <div className="page"><div className="notice error">Este usuário não tem acesso ao Atlas.</div></div>
       )}
     </BrowserRouter>
   )

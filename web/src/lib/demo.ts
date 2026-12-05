@@ -10,12 +10,12 @@ const KEY = 'atlas.demo.v1'
 const LIMITS = { reviewAbove: 5000, newBeneficiaryReviewAbove: 1000, dailyLimit: 10000, velocityMax: 5, velocityWindowMs: 600_000 }
 const REASONS: Record<string, string> = {
   DAILY_LIMIT: 'Ultrapassa o limite diário de transferências',
-  LARGE_AMOUNT: 'Montante elevado',
-  NEW_BENEFICIARY: 'Primeira transferência para este IBAN com montante acima do habitual',
+  LARGE_AMOUNT: 'Valor elevado',
+  NEW_BENEFICIARY: 'Primeira transferência para este IBAN com valor acima do habitual',
   VELOCITY: 'Muitas transferências num curto espaço de tempo',
   INSUFFICIENT_FUNDS_AT_REVIEW: 'Saldo insuficiente no momento da aprovação',
   ACCOUNT_FROZEN_AT_REVIEW: 'Conta bloqueada no momento da aprovação',
-  REJECTED_BY_REVIEWER: 'Recusada pela equipa de análise',
+  REJECTED_BY_REVIEWER: 'Recusada pela equipe de análise',
 }
 export const DEMO_USERS: Record<string, { fullName: string; role: 'customer' | 'backoffice' }> = {
   ana: { fullName: 'Ana Sofia Ribeiro', role: 'customer' },
@@ -57,8 +57,8 @@ function seed(): Db {
     db.accounts.push(a)
     return a
   }
-  const anaCur = open('ana', 'Conta à ordem', 'CURRENT'), anaSav = open('ana', 'Poupança', 'SAVINGS')
-  const bruno = open('bruno', 'Conta à ordem', 'CURRENT'), carla = open('carla', 'Conta à ordem', 'CURRENT')
+  const anaCur = open('ana', 'Conta corrente', 'CURRENT'), anaSav = open('ana', 'Poupança', 'SAVINGS')
+  const bruno = open('bruno', 'Conta corrente', 'CURRENT'), carla = open('carla', 'Conta corrente', 'CURRENT')
   const rand = rng(7), now = Date.now()
   const plan: [number, () => void][] = []
   const at = (d: Date, h: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate(), h, Math.floor(rand() * 60)).getTime()
@@ -128,7 +128,7 @@ function createTransfer(db: Db, user: string, b: { sourceAccountId: string; dest
   const fields: Record<string, string> = {}
   if (!isValidIban(dest)) fields.destinationIban = 'IBAN inválido'
   if (!String(b.beneficiaryName || '').trim()) fields.beneficiaryName = 'Indique o beneficiário'
-  if (!(amount > 0)) fields.amount = 'O montante tem de ser positivo'
+  if (!(amount > 0)) fields.amount = 'O valor tem de ser positivo'
   if (Object.keys(fields).length) fail(400, 'VALIDATION', 'Dados inválidos', fields)
   if (dest === src.iban) fail(422, 'SAME_ACCOUNT', 'A conta de destino é igual à de origem')
   if (src.status === 'FROZEN') fail(422, 'ACCOUNT_FROZEN', 'Esta conta está bloqueada')
@@ -156,7 +156,7 @@ function createTransfer(db: Db, user: string, b: { sourceAccountId: string; dest
 
 function statement(acc: Acc, month: string) {
   const rows = acc.movements.filter((m) => m.bookedAt.slice(0, 7) === month)
-  const lines = ['Data;Descrição;Contraparte;Montante;Saldo', ...rows.map((m) => [m.bookedAt.slice(0, 10), m.description, m.counterparty ?? '', m.amount.toFixed(2), m.balanceAfter.toFixed(2)].join(';'))]
+  const lines = ['Data;Descrição;Contraparte;Valor;Saldo', ...rows.map((m) => [m.bookedAt.slice(0, 10), m.description, m.counterparty ?? '', m.amount.toFixed(2), m.balanceAfter.toFixed(2)].join(';'))]
   return new Response('﻿' + `Extrato Atlas · ${acc.name} · ${acc.iban} · ${month}\n` + lines.join('\n'), { headers: { 'Content-Type': 'text/csv; charset=utf-8' } })
 }
 

@@ -70,7 +70,7 @@ export function TransferPage({ me, onDone }: { me: Me; onDone: () => void }) {
     if (!isValidIban(draft.destinationIban)) errors.destinationIban = 'IBAN inválido'
     if (source && normalizeIban(draft.destinationIban) === source.iban) errors.destinationIban = 'É a conta de origem'
     if (!draft.beneficiaryName.trim()) errors.beneficiaryName = 'Indique o nome do beneficiário'
-    if (!(amount > 0) || !/^\d+([.,]\d{1,2})?$/.test(draft.amount.trim())) errors.amount = 'Montante inválido'
+    if (!(amount > 0) || !/^\d+([.,]\d{1,2})?$/.test(draft.amount.trim())) errors.amount = 'Valor inválido'
     else if (source && amount > source.balance) errors.amount = `Saldo disponível: ${eur(source.balance)}`
     if (!draft.description.trim()) errors.description = 'Indique um descritivo'
     setFieldErrors(errors)
@@ -195,7 +195,7 @@ export function TransferPage({ me, onDone }: { me: Me; onDone: () => void }) {
           </label>
           <div className="row">
             <label className="grow">
-              Montante (€)
+              Valor (€)
               <input
                 name="amount"
                 inputMode="decimal"
@@ -233,7 +233,7 @@ export function TransferPage({ me, onDone }: { me: Me; onDone: () => void }) {
               <br />
               {ibanGroups(draft.destinationIban)}
             </dd>
-            <dt>Montante</dt>
+            <dt>Valor</dt>
             <dd className="big">{eur(amount)}</dd>
             <dt>Descritivo</dt>
             <dd>{draft.description.trim()}</dd>
@@ -255,7 +255,7 @@ export function TransferPage({ me, onDone }: { me: Me; onDone: () => void }) {
           <div className="row end">
             <button className="button" onClick={() => setStep('form')} disabled={sending}>Alterar</button>
             <button className="button primary" onClick={confirm} disabled={sending} data-testid="confirm-transfer">
-              {sending ? 'A enviar…' : `Confirmar ${eur(amount)}`}
+              {sending ? 'Enviando…' : `Confirmar ${eur(amount)}`}
             </button>
           </div>
         </section>
@@ -275,7 +275,7 @@ export function TransferPage({ me, onDone }: { me: Me; onDone: () => void }) {
             {eur(result.amount)} para <strong>{result.beneficiaryName}</strong>
           </p>
           {result.status === 'PENDING_REVIEW' && (
-            <p className="muted">A equipa de segurança vai validar esta operação. O dinheiro só sai da conta depois da aprovação.</p>
+            <p className="muted">A equipe de segurança vai validar esta operação. O dinheiro só sai da conta depois da aprovação.</p>
           )}
           {result.reasons.length > 0 && (
             <ul className="reasons">

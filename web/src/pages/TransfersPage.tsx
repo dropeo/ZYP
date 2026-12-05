@@ -27,7 +27,7 @@ export function TransfersPage() {
                 <th>Data</th>
                 <th>Beneficiário</th>
                 <th>Descritivo</th>
-                <th className="num">Montante</th>
+                <th className="num">Valor</th>
                 <th>Estado</th>
               </tr>
             </thead>

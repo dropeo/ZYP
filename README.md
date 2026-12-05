@@ -61,7 +61,7 @@ Atlas é uma plataforma de banca digital que permite:
 
 ## 🌐 Demo Online
 
-🚀 **[Atlas Demo · atlas-system-six.vercel.app](https://atlas-system-six.vercel.app)** — Demonstração ao vivo com dados simulados (login: `ana` / `bruno` / `helena`, senha: `atlas2026`).
+🚀 **[Atlas Demo · atlas-system-six.vercel.app](https://atlas-system-six.vercel.app)** — Demonstração ao vivo, sem servidor: o razão em partidas dobradas e as regras de risco rodam no navegador. Clique em **Entrar** (cliente ana) ou no ícone de perfis para entrar como bruno (cliente) ou helena (backoffice).
 
 ---
 

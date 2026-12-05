@@ -1,4 +1,4 @@
-const LOCALE = 'pt-PT'
+const LOCALE = 'pt-BR'
 
 const euro = new Intl.NumberFormat(LOCALE, { style: 'currency', currency: 'EUR' })
 const euroSigned = new Intl.NumberFormat(LOCALE, { style: 'currency', currency: 'EUR', signDisplay: 'exceptZero' })
