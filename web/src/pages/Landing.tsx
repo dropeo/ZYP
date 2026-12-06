@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { demoLogin, login } from '../lib/auth'
 import { LiveClock } from '../components/LiveClock'
 import { Logo } from '../components/TopBar'
@@ -11,8 +11,65 @@ const DEMO = [
   { user: 'helena', role: 'Backoffice', note: 'Aprova ou recusa transferências retidas, bloqueia contas, vê a auditoria' },
 ]
 
+// Inclinação 3D que segue o cursor: uma mola por eixo, interrompível a qualquer momento
+function useTilt() {
+  const ref = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const el = ref.current
+    if (!el || !matchMedia('(hover: hover) and (pointer: fine)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const glare = el.querySelector<HTMLElement>('.card-glare')
+    const w = (2 * Math.PI) / 0.55 // response 0.55s
+    const k = w * w
+    const c = 2 * 0.8 * w // damping ratio 0.8: leve assentamento, sem quicar
+    const rx = { pos: 0, vel: 0, target: 0 } // rotateX
+    const ry = { pos: 0, vel: 0, target: 0 } // rotateY
+    let raf = 0, last = 0
+    const frame = (t: number) => {
+      const dt = Math.min((t - last) / 1000, 1 / 30)
+      last = t
+      let moving = false
+      for (const a of [rx, ry]) {
+        a.vel += (k * (a.target - a.pos) - c * a.vel) * dt
+        a.pos += a.vel * dt
+        if (Math.abs(a.vel) > 0.01 || Math.abs(a.target - a.pos) > 0.01) moving = true
+      }
+      el.style.transform = `rotateX(${rx.pos}deg) rotateY(${ry.pos}deg)`
+      if (glare) glare.style.background = `radial-gradient(circle at ${50 + ry.pos * 4}% ${50 - rx.pos * 4}%, rgba(255, 255, 255, .16), transparent 55%)`
+      raf = moving ? requestAnimationFrame(frame) : 0
+    }
+    const kick = () => {
+      if (!raf) {
+        last = performance.now()
+        raf = requestAnimationFrame(frame)
+      }
+    }
+    const onMove = (e: PointerEvent) => {
+      const r = el.getBoundingClientRect()
+      const nx = Math.max(-1, Math.min(1, (e.clientX - (r.left + r.width / 2)) / (innerWidth / 2)))
+      const ny = Math.max(-1, Math.min(1, (e.clientY - (r.top + r.height / 2)) / (innerHeight / 2)))
+      rx.target = -ny * 12
+      ry.target = nx * 16
+      kick()
+    }
+    const onLeave = () => {
+      rx.target = ry.target = 0
+      kick()
+    }
+    addEventListener('pointermove', onMove)
+    document.documentElement.addEventListener('pointerleave', onLeave)
+    return () => {
+      removeEventListener('pointermove', onMove)
+      document.documentElement.removeEventListener('pointerleave', onLeave)
+      cancelAnimationFrame(raf)
+    }
+  }, [])
+  return ref
+}
+
 export function Landing() {
   const [state, setState] = useState<'idle' | 'busy' | 'error'>('idle')
+  const [flipped, setFlipped] = useState(false)
+  const stack = useTilt()
   const start = () => {
     setState('busy')
     login().catch(() => setState('error'))
@@ -58,32 +115,45 @@ export function Landing() {
         </details>
       </main>
       <div className="landing-art" aria-hidden="true">
-        <div className="landing-card back" />
-        <div className="landing-card mid">
-          <Logo />
-          <span className="card-chip" />
-          <span className="card-num">•••• •••• •••• 2026</span>
-          <svg className="card-line" viewBox="0 0 300 60" preserveAspectRatio="none">
-            <path d="M0 48 L30 44 L60 46 L90 36 L120 38 L150 28 L180 31 L210 20 L240 23 L270 12 L300 8" />
-          </svg>
-        </div>
-        <div className="landing-card zenith">
-          <svg className="card-arcs" viewBox="0 0 200 200">
-            {[30, 44, 58, 72, 86, 100, 114].map((r) => <circle key={r} cx="200" cy="0" r={r * 1.4} />)}
-          </svg>
-          <div className="card-top">
+        <div className="card-stack" ref={stack}>
+          <div className="landing-card back" />
+          <div className="landing-card mid">
             <Logo />
-            <span className="card-tier">Zenith</span>
-          </div>
-          <div className="card-mid">
             <span className="card-chip" />
-            <svg className="card-tap" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
-              <path d="M8 8.5a5 5 0 0 1 0 7M11.5 6a8.5 8.5 0 0 1 0 12M15 3.5a12 12 0 0 1 0 17" />
+            <span className="card-num">•••• •••• •••• 2026</span>
+            <svg className="card-line" viewBox="0 0 300 60" preserveAspectRatio="none">
+              <path d="M0 48 L30 44 L60 46 L90 36 L120 38 L150 28 L180 31 L210 20 L240 23 L270 12 L300 8" />
             </svg>
           </div>
-          <div className="card-bottom">
-            <span className="card-num">•••• 2026</span>
-            <span className="card-metal">metal</span>
+          <div className={`landing-card zenith${flipped ? ' flipped' : ''}`} onClick={() => setFlipped((f) => !f)}>
+            <div className="card-face front">
+              <span className="card-glare" />
+              <svg className="card-arcs" viewBox="0 0 200 200">
+                {[30, 44, 58, 72, 86, 100, 114].map((r) => <circle key={r} cx="200" cy="0" r={r * 1.4} />)}
+              </svg>
+              <div className="card-top">
+                <Logo />
+                <span className="card-tier">Zenith</span>
+              </div>
+              <div className="card-mid">
+                <span className="card-chip" />
+                <svg className="card-tap" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
+                  <path d="M8 8.5a5 5 0 0 1 0 7M11.5 6a8.5 8.5 0 0 1 0 12M15 3.5a12 12 0 0 1 0 17" />
+                </svg>
+              </div>
+              <div className="card-bottom">
+                <span className="card-num">•••• 2026</span>
+                <span className="card-metal">metal</span>
+              </div>
+            </div>
+            <div className="card-face rear">
+              <span className="card-stripe" />
+              <span className="card-sign" />
+              <div className="card-bottom">
+                <Logo />
+                <span className="card-metal">metal</span>
+              </div>
+            </div>
           </div>
         </div>
       </div>

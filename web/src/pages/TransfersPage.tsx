@@ -21,7 +21,7 @@ export function TransfersPage() {
         {!transfers.data && <div className="skeleton" style={{ height: 300 }} />}
         {transfers.data?.length === 0 && <p className="muted">Ainda não fez transferências.</p>}
         {!!transfers.data?.length && (
-          <table className="table">
+          <table className="table stack">
             <thead>
               <tr>
                 <th>Data</th>
