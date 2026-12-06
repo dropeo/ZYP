@@ -295,7 +295,7 @@ input[aria-invalid='true'] { border-color: var(--bad); }
 .reasons-inline { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
 
 /* ---------- página inicial ---------- */
-.landing {
+.landing { overflow-x: clip;
   position: relative; isolation: isolate; min-height: 100vh; display: flex; flex-direction: column; color: #fff;
   background:
     radial-gradient(900px 560px at 88% -8%, rgba(201, 166, 106, .2) 0%, transparent 60%),
