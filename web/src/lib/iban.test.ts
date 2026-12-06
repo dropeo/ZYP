@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { isValidIban, normalizeIban } from './iban'
 import { ibanGroups } from './format'
+import { iban as demoIban } from './demo'
 
 describe('IBAN', () => {
   it.each([
@@ -21,5 +22,13 @@ describe('IBAN', () => {
   it('normaliza e agrupa em blocos de quatro', () => {
     expect(normalizeIban(' pt50 0002 ')).toBe('PT500002')
     expect(ibanGroups('pt50000201231234567890154')).toBe('PT50 0002 0123 1234 5678 9015 4')
+  })
+})
+
+describe('IBANs da demo', () => {
+  it.each([1, 2, 3, 7, 42])('conta %i gera um IBAN português válido', (n) => {
+    const generated = demoIban(n)
+    expect(generated).toHaveLength(25)
+    expect(isValidIban(generated)).toBe(true)
   })
 })

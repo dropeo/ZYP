@@ -6,7 +6,7 @@
 import type { Account, AdminAccount, AdminTransfer, AuditEntry, Movement, Notification, PayeeCheck, Transfer } from './api'
 import { isValidIban, normalizeIban } from './iban'
 
-const KEY = 'atlas.demo.v1'
+const KEY = 'atlas.demo.v2' // v2: demo IBANs regenerated with the 21-digit Portuguese BBAN
 const LIMITS = { reviewAbove: 5000, newBeneficiaryReviewAbove: 1000, dailyLimit: 10000, velocityMax: 5, velocityWindowMs: 600_000 }
 const REASONS: Record<string, string> = {
   DAILY_LIMIT: 'Ultrapassa o limite diário de transferências',
@@ -30,12 +30,13 @@ interface Db { accounts: Acc[]; transfers: Tx[]; notes: (Notification & { to: st
 const round = (n: number) => Math.round(n * 100) / 100
 const uid = () => crypto.randomUUID()
 
-function iban(n: number) {
-  const bban = `00990000${String(n).padStart(11, '0')}`
-  const digits = (bban + 'PT00').replace(/[A-Z]/g, (c) => String(c.charCodeAt(0) - 55))
-  let r = 0
-  for (const d of digits) r = (r * 10 + Number(d)) % 97
-  return `PT${String(98 - r).padStart(2, '0')}${bban}`
+const mod97 = (s: string) => [...s.replace(/[A-Z]/g, (c) => String(c.charCodeAt(0) - 55))].reduce((r, d) => (r * 10 + Number(d)) % 97, 0)
+
+// Same rule as the core service (Iban.portuguese): bank + branch + account + 2 NIB check digits = 21-digit BBAN
+export function iban(n: number) {
+  const base = `00990001${String(n).padStart(11, '0')}`
+  const nib = base + String(98 - mod97(base + '00')).padStart(2, '0')
+  return `PT${String(98 - mod97(nib + 'PT00')).padStart(2, '0')}${nib}`
 }
 
 function rng(seed: number) { return () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646 }
