@@ -6,7 +6,7 @@
 import type { Account, AdminAccount, AdminTransfer, AuditEntry, Movement, Notification, PayeeCheck, Transfer } from './api'
 import { isValidIban, normalizeIban } from './iban'
 
-const KEY = 'atlas.demo.v2' // v2: demo IBANs regenerated with the 21-digit Portuguese BBAN
+const KEY = 'atlas.demo.v3' // v3: Ana's accounts reseeded as a private-banking client (~€50M)
 const LIMITS = { reviewAbove: 5000, newBeneficiaryReviewAbove: 1000, dailyLimit: 10000, velocityMax: 5, velocityWindowMs: 600_000 }
 const REASONS: Record<string, string> = {
   DAILY_LIMIT: 'Ultrapassa o limite diário de transferências',
@@ -65,16 +65,16 @@ function seed(): Db {
   const at = (d: Date, h: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate(), h, Math.floor(rand() * 60)).getTime()
   const start = new Date(new Date().getFullYear(), new Date().getMonth() - 5, 1)
   const open0 = new Date(start.getTime() - 864e5)
-  plan.push([at(open0, 9), () => { post(db, at(open0, 9), 'DEPOSIT', 'Depósito de abertura', null, anaCur, 1800, '', 'Balcão Porto · Aliados'); post(db, at(open0, 9), 'DEPOSIT', 'Depósito de abertura', null, anaSav, 7500, '', 'Balcão Porto · Aliados'); post(db, at(open0, 9), 'DEPOSIT', 'Depósito de abertura', null, bruno, 1400, '', 'Balcão Porto · Aliados'); post(db, at(open0, 9), 'DEPOSIT', 'Depósito de abertura', null, carla, 2100, '', 'Balcão Porto · Aliados') }])
+  plan.push([at(open0, 9), () => { post(db, at(open0, 9), 'DEPOSIT', 'Depósito de abertura', null, anaCur, 2_350_000, '', 'Balcão Porto · Aliados'); post(db, at(open0, 9), 'DEPOSIT', 'Depósito de abertura', null, anaSav, 47_500_000, '', 'Balcão Porto · Aliados'); post(db, at(open0, 9), 'DEPOSIT', 'Depósito de abertura', null, bruno, 1400, '', 'Balcão Porto · Aliados'); post(db, at(open0, 9), 'DEPOSIT', 'Depósito de abertura', null, carla, 2100, '', 'Balcão Porto · Aliados') }])
   const merchants: [string, number, number, number][] = [['Continente', 18, 95, 4], ['Pingo Doce', 6, 42, 4], ['Galp', 35, 70, 2], ['Uber', 6, 19, 2], ['Bolt Food', 12, 29, 2], ['Farmácia Central', 5, 32, 1], ['Mercado do Bolhão', 8, 36, 2], ['Livraria Lello', 12, 40, 1]]
   for (let m = 0; m < 6; m++) {
     const d = (day: number) => new Date(start.getFullYear(), start.getMonth() + m, day)
     const days = new Date(start.getFullYear(), start.getMonth() + m + 1, 0).getDate()
     const pay = (t: number, fn: () => void) => plan.push([t, fn])
-    for (const [acc, amt, who, dd] of [[anaCur, 2450, 'Lumen Software, Lda', 25], [bruno, 1620, 'Clínica da Boavista', 24], [carla, 1890, 'Escola Garrett', 23]] as const) {
+    for (const [acc, amt, who, dd] of [[anaCur, 38_500, 'Lumen Software, Lda', 25], [bruno, 1620, 'Clínica da Boavista', 24], [carla, 1890, 'Escola Garrett', 23]] as const) {
       const t = at(d(dd), 8); pay(t, () => post(db, t, 'SEPA_IN', 'Vencimento', null, acc, amt, '', who))
     }
-    for (const [acc, amt, who, dd] of [[anaCur, 850, 'Imobiliária Foz', 2], [bruno, 620, 'Casa Ribeira, Lda', 3]] as const) {
+    for (const [acc, amt, who, dd] of [[anaCur, 6_500, 'Imobiliária Foz', 2], [bruno, 620, 'Casa Ribeira, Lda', 3]] as const) {
       const t = at(d(dd), 7); pay(t, () => acc.balance >= amt && post(db, t, 'DIRECT_DEBIT', 'Renda · ' + who, acc, null, amt, who, ''))
     }
     for (const acc of [anaCur, bruno, carla]) {
@@ -91,12 +91,12 @@ function seed(): Db {
       post(db, t, 'TRANSFER', desc, from, to, amt, beneficiary, payer)
       db.transfers.push({ id: uid(), owner, sourceAccountId: from.id, sourceIban: from.iban, destinationIban: to.iban, beneficiaryName: beneficiary, amount: amt, description: desc, status: 'COMPLETED', reasons: [], createdAt: new Date(t).toISOString(), decidedAt: null, decisionNote: null })
     })
-    internal(at(d(Math.min(26, days)), 9), anaCur, anaSav, 'ana', 'Ana Sofia Ribeiro', 'Ana Sofia Ribeiro', 300, 'Poupança do mês')
+    internal(at(d(Math.min(26, days)), 9), anaCur, anaSav, 'ana', 'Ana Sofia Ribeiro', 'Ana Sofia Ribeiro', 20_000, 'Poupança do mês')
     internal(at(d(14), 21), bruno, anaCur, 'bruno', 'Ana Sofia Ribeiro', 'Bruno Miguel Costa', 18 + Math.floor(rand() * 30), 'Jantar de grupo')
     internal(at(d(19), 13), anaCur, carla, 'ana', 'Carla Matos', 'Ana Sofia Ribeiro', 15 + Math.floor(rand() * 40), 'Prenda partilhada')
   }
   plan.filter(([t]) => t < now).sort((a, b) => a[0] - b[0]).forEach(([, fn]) => fn())
-  createTransfer(db, 'ana', { sourceAccountId: anaCur.id, destinationIban: 'DE89370400440532013000', beneficiaryName: 'Autohaus Weber GmbH', amount: 2400, description: 'Sinal de automóvel' })
+  createTransfer(db, 'ana', { sourceAccountId: anaCur.id, destinationIban: 'DE89370400440532013000', beneficiaryName: 'Autohaus Weber GmbH', amount: 9_500, description: 'Sinal de automóvel' })
   return db
 }
 
