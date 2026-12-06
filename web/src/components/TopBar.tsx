@@ -6,10 +6,10 @@ import { NotificationBell } from './NotificationBell'
 export function Logo() {
   return (
     <span className="logo">
-      <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true">
-        <circle cx="16" cy="16" r="11" fill="none" stroke="currentColor" strokeWidth="2.2" />
-        <ellipse cx="16" cy="16" rx="5" ry="11" fill="none" stroke="currentColor" strokeWidth="1.8" />
-        <path d="M5 16h22" stroke="currentColor" strokeWidth="1.8" />
+      <svg width="24" height="24" viewBox="0 0 32 32" fill="none" stroke="currentColor" aria-hidden="true">
+        <rect x="1.5" y="1.5" width="29" height="29" rx="8" strokeWidth="1.4" opacity=".55" />
+        <path d="M8.5 24 16 8l7.5 16" strokeWidth="2.4" strokeLinejoin="round" strokeLinecap="round" />
+        <path d="M11.4 18.6h9.2" strokeWidth="1.8" strokeLinecap="round" />
       </svg>
       atlas
     </span>

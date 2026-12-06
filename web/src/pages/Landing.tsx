@@ -59,13 +59,32 @@ export function Landing() {
       </main>
       <div className="landing-art" aria-hidden="true">
         <div className="landing-card back" />
-        <div className="landing-card">
+        <div className="landing-card mid">
           <Logo />
           <span className="card-chip" />
           <span className="card-num">•••• •••• •••• 2026</span>
           <svg className="card-line" viewBox="0 0 300 60" preserveAspectRatio="none">
             <path d="M0 48 L30 44 L60 46 L90 36 L120 38 L150 28 L180 31 L210 20 L240 23 L270 12 L300 8" />
           </svg>
+        </div>
+        <div className="landing-card zenith">
+          <svg className="card-arcs" viewBox="0 0 200 200">
+            {[30, 44, 58, 72, 86, 100, 114].map((r) => <circle key={r} cx="200" cy="0" r={r * 1.4} />)}
+          </svg>
+          <div className="card-top">
+            <Logo />
+            <span className="card-tier">Zenith</span>
+          </div>
+          <div className="card-mid">
+            <span className="card-chip" />
+            <svg className="card-tap" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
+              <path d="M8 8.5a5 5 0 0 1 0 7M11.5 6a8.5 8.5 0 0 1 0 12M15 3.5a12 12 0 0 1 0 17" />
+            </svg>
+          </div>
+          <div className="card-bottom">
+            <span className="card-num">•••• 2026</span>
+            <span className="card-metal">metal</span>
+          </div>
         </div>
       </div>
       </div>
