@@ -5,8 +5,8 @@ import { eur, eurRound, monthLong, monthShort } from '../lib/format'
 const W = 640
 const H = 220
 const PAD = { top: 12, right: 8, bottom: 26, left: 56 }
-const IN = '#257de0'
-const OUT = '#f47230'
+const IN = '#14284b'
+const OUT = '#a8844b'
 
 function niceMax(value: number) {
   if (value <= 0) return 100
