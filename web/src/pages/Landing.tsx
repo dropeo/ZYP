@@ -5,6 +5,15 @@ import { Logo } from '../components/TopBar'
 
 const IS_DEMO = import.meta.env.VITE_DEMO === 'true'
 
+// Do mais simples ao mais alto; o clique traz o seguinte de trás do baralho
+const CARDS = [
+  { id: 'atlas', tier: 'Atlas' },
+  { id: 'prata', tier: 'Prata' },
+  { id: 'ouro', tier: 'Ouro' },
+  { id: 'zenith', tier: 'Zenith' },
+  { id: 'nuvem', tier: 'Nuvem' },
+]
+
 const DEMO = [
   { user: 'ana', role: 'Cliente', note: 'Conta corrente e poupança, com uma transferência à espera de análise' },
   { user: 'bruno', role: 'Cliente', note: 'Conta corrente' },
@@ -17,7 +26,7 @@ function useTilt() {
   useEffect(() => {
     const el = ref.current
     if (!el || !matchMedia('(hover: hover) and (pointer: fine)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    const glare = el.querySelector<HTMLElement>('.card-glare')
+    const glares = el.querySelectorAll<HTMLElement>('.card-glare')
     const w = (2 * Math.PI) / 0.55 // response 0.55s
     const k = w * w
     const c = 2 * 0.8 * w // damping ratio 0.8: leve assentamento, sem quicar
@@ -34,7 +43,8 @@ function useTilt() {
         if (Math.abs(a.vel) > 0.01 || Math.abs(a.target - a.pos) > 0.01) moving = true
       }
       el.style.transform = `rotateX(${rx.pos}deg) rotateY(${ry.pos}deg)`
-      if (glare) glare.style.background = `radial-gradient(circle at ${50 + ry.pos * 4}% ${50 - rx.pos * 4}%, rgba(255, 255, 255, .16), transparent 55%)`
+      const g = `radial-gradient(circle at ${50 + ry.pos * 4}% ${50 - rx.pos * 4}%, rgba(255, 255, 255, .16), transparent 55%)`
+      glares.forEach((x) => (x.style.background = g))
       raf = moving ? requestAnimationFrame(frame) : 0
     }
     const kick = () => {
@@ -68,7 +78,8 @@ function useTilt() {
 
 export function Landing() {
   const [state, setState] = useState<'idle' | 'busy' | 'error'>('idle')
-  const [flipped, setFlipped] = useState(false)
+  const [top, setTop] = useState(0)
+  const [dealt, setDealt] = useState(false)
   const stack = useTilt()
   const start = () => {
     setState('busy')
@@ -116,45 +127,39 @@ export function Landing() {
       </main>
       <div className="landing-art" aria-hidden="true">
         <div className="card-stack" ref={stack}>
-          <div className="landing-card back" />
-          <div className="landing-card mid">
-            <Logo />
-            <span className="card-chip" />
-            <span className="card-num">•••• •••• •••• 2026</span>
-            <svg className="card-line" viewBox="0 0 300 60" preserveAspectRatio="none">
-              <path d="M0 48 L30 44 L60 46 L90 36 L120 38 L150 28 L180 31 L210 20 L240 23 L270 12 L300 8" />
-            </svg>
-          </div>
-          <div className={`landing-card zenith${flipped ? ' flipped' : ''}`} onClick={() => setFlipped((f) => !f)}>
-            <div className="card-face front">
-              <span className="card-glare" />
-              <svg className="card-arcs" viewBox="0 0 200 200">
-                {[30, 44, 58, 72, 86, 100, 114].map((r) => <circle key={r} cx="200" cy="0" r={r * 1.4} />)}
-              </svg>
-              <div className="card-top">
-                <Logo />
-                <span className="card-tier">Zenith</span>
-              </div>
-              <div className="card-mid">
-                <span className="card-chip" />
-                <svg className="card-tap" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
-                  <path d="M8 8.5a5 5 0 0 1 0 7M11.5 6a8.5 8.5 0 0 1 0 12M15 3.5a12 12 0 0 1 0 17" />
+          {CARDS.map((c, i) => {
+            const pos = (i - top + CARDS.length) % CARDS.length
+            return (
+              <div
+                key={c.id}
+                className={`landing-card ${c.id}${pos === 0 && dealt ? ' enter' : ''}`}
+                data-pos={pos}
+                onClick={() => {
+                  setDealt(true)
+                  setTop((t) => (t + 1) % CARDS.length)
+                }}
+              >
+                {c.id === 'nuvem' && <span className="card-mist" />}
+                <span className="card-glare" />
+                <svg className="card-arcs" viewBox="0 0 200 200">
+                  {[30, 44, 58, 72, 86, 100, 114].map((r) => <circle key={r} cx="200" cy="0" r={r * 1.4} />)}
                 </svg>
+                <div className="card-top">
+                  <Logo />
+                  <span className="card-tier">{c.tier}</span>
+                </div>
+                <div className="card-mid">
+                  <span className="card-chip" />
+                  <svg className="card-tap" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
+                    <path d="M8 8.5a5 5 0 0 1 0 7M11.5 6a8.5 8.5 0 0 1 0 12M15 3.5a12 12 0 0 1 0 17" />
+                  </svg>
+                </div>
+                <div className="card-bottom">
+                  <span className="card-num">•••• 2026</span>
+                </div>
               </div>
-              <div className="card-bottom">
-                <span className="card-num">•••• 2026</span>
-                <span className="card-metal">metal</span>
-              </div>
-            </div>
-            <div className="card-face rear">
-              <span className="card-stripe" />
-              <span className="card-sign" />
-              <div className="card-bottom">
-                <Logo />
-                <span className="card-metal">metal</span>
-              </div>
-            </div>
-          </div>
+            )
+          })}
         </div>
       </div>
       </div>

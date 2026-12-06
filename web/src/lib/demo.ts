@@ -1,13 +1,13 @@
 // Demo mode (VITE_DEMO=true): an in-browser stand-in for the Atlas services, so the app runs on
 // static hosting with no Keycloak, Postgres or Kafka. It keeps the same rules as the backend:
 // double-entry ledger (every transfer moves money between two accounts), RiskEngine limits
-// (review ≥ 5000 €, new IBAN ≥ 1000 €, daily limit 10 000 €, 5 transfers / 10 min), backoffice
+// (review ≥ 20 000 €, new IBAN ≥ 1000 €, daily limit 50 000 €, 5 transfers / 10 min), backoffice
 // review with audit log and reconciliation. Data lives in localStorage.
 import type { Account, AdminAccount, AdminTransfer, AuditEntry, Movement, Notification, PayeeCheck, Transfer } from './api'
 import { isValidIban, normalizeIban } from './iban'
 
-const KEY = 'atlas.demo.v3' // v3: Ana's accounts reseeded as a private-banking client (~€50M)
-const LIMITS = { reviewAbove: 5000, newBeneficiaryReviewAbove: 1000, dailyLimit: 10000, velocityMax: 5, velocityWindowMs: 600_000 }
+const KEY = 'atlas.demo.v4' // v4: Ana with about €650k and higher transfer limits
+const LIMITS = { reviewAbove: 20000, newBeneficiaryReviewAbove: 1000, dailyLimit: 50000, velocityMax: 5, velocityWindowMs: 600_000 }
 const REASONS: Record<string, string> = {
   DAILY_LIMIT: 'Ultrapassa o limite diário de transferências',
   LARGE_AMOUNT: 'Valor elevado',
@@ -65,7 +65,7 @@ function seed(): Db {
   const at = (d: Date, h: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate(), h, Math.floor(rand() * 60)).getTime()
   const start = new Date(new Date().getFullYear(), new Date().getMonth() - 5, 1)
   const open0 = new Date(start.getTime() - 864e5)
-  plan.push([at(open0, 9), () => { post(db, at(open0, 9), 'DEPOSIT', 'Depósito de abertura', null, anaCur, 2_350_000, '', 'Balcão Porto · Aliados'); post(db, at(open0, 9), 'DEPOSIT', 'Depósito de abertura', null, anaSav, 47_500_000, '', 'Balcão Porto · Aliados'); post(db, at(open0, 9), 'DEPOSIT', 'Depósito de abertura', null, bruno, 1400, '', 'Balcão Porto · Aliados'); post(db, at(open0, 9), 'DEPOSIT', 'Depósito de abertura', null, carla, 2100, '', 'Balcão Porto · Aliados') }])
+  plan.push([at(open0, 9), () => { post(db, at(open0, 9), 'DEPOSIT', 'Depósito de abertura', null, anaCur, 150_000, '', 'Balcão Porto · Aliados'); post(db, at(open0, 9), 'DEPOSIT', 'Depósito de abertura', null, anaSav, 350_000, '', 'Balcão Porto · Aliados'); post(db, at(open0, 9), 'DEPOSIT', 'Depósito de abertura', null, bruno, 1400, '', 'Balcão Porto · Aliados'); post(db, at(open0, 9), 'DEPOSIT', 'Depósito de abertura', null, carla, 2100, '', 'Balcão Porto · Aliados') }])
   const merchants: [string, number, number, number][] = [['Continente', 18, 95, 4], ['Pingo Doce', 6, 42, 4], ['Galp', 35, 70, 2], ['Uber', 6, 19, 2], ['Bolt Food', 12, 29, 2], ['Farmácia Central', 5, 32, 1], ['Mercado do Bolhão', 8, 36, 2], ['Livraria Lello', 12, 40, 1]]
   for (let m = 0; m < 6; m++) {
     const d = (day: number) => new Date(start.getFullYear(), start.getMonth() + m, day)
