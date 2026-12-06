@@ -111,7 +111,7 @@ a:hover { text-decoration: underline; }
 .account-card:hover { text-decoration: none; transform: translateY(-2px); box-shadow: 0 14px 34px rgba(14, 29, 56, 0.28); }
 .account-name { font-size: 13.5px; opacity: 0.85; display: flex; gap: 8px; align-items: center; }
 .account-balance { font: 500 28px/1.15 var(--serif); font-variant-numeric: tabular-nums lining-nums; }
-.account-iban { font-family: var(--mono); font-size: 12px; opacity: 0.75; letter-spacing: 0.02em; }
+.account-iban { font-family: var(--mono); font-size: 11.5px; white-space: nowrap; opacity: 0.75; letter-spacing: 0.02em; }
 
 /* ---------- gráfico ---------- */
 .chart { margin: 0; }
@@ -221,7 +221,14 @@ input[aria-invalid='true'] { border-color: var(--bad); }
 /* ---------- página inicial ---------- */
 .landing { min-height: 100vh; display: flex; flex-direction: column; color: #fff; background: radial-gradient(900px 520px at 85% -10%, rgba(168,132,75,.18) 0%, transparent 60%), linear-gradient(165deg, #13284b 0%, var(--navy) 55%, #08132a 100%); }
 .landing-top { display: flex; justify-content: space-between; align-items: center; padding: 22px 40px; }
-.landing-main { flex: 1; max-width: 760px; padding: 70px 40px; }
+.landing-body { flex: 1; display: grid; grid-template-columns: minmax(0, 760px) 1fr; align-items: center; }
+.landing-main { max-width: 760px; padding: 70px 40px; }
+.landing-art { position: relative; height: 300px; margin-right: 8vw; justify-self: center; width: min(420px, 100%); }
+.landing-card { position: absolute; inset: 0 0 auto auto; width: 100%; aspect-ratio: 1.586; border-radius: 16px; padding: 26px 28px; display: grid; grid-template-rows: auto 1fr auto; color: #e2cfa8; background: linear-gradient(135deg, #1d3560 0%, #0e1d38 65%); border: 1px solid rgba(168,132,75,.45); box-shadow: 0 30px 60px rgba(4, 10, 24, .5); transform: rotate(-6deg); }
+.landing-card.back { transform: rotate(4deg) translate(36px, 26px); background: linear-gradient(135deg, #a8844b 0%, #6f5530 100%); opacity: .55; box-shadow: none; }
+.card-chip { width: 44px; height: 32px; border-radius: 6px; align-self: center; background: linear-gradient(135deg, #e2cfa8, #a8844b); }
+.card-num { font-family: var(--mono); font-size: 17px; letter-spacing: .12em; color: #f4efe4; }
+.card-line { position: absolute; left: 28px; right: 28px; bottom: 66px; width: calc(100% - 56px); height: 50px; fill: none; stroke: rgba(226,207,168,.5); stroke-width: 1.5; }
 .landing h1 { font: 500 62px/1.08 var(--serif); letter-spacing: -0.01em; color: #f4efe4; margin: 0 0 24px; }
 .landing-main::before { content: ""; display: block; width: 48px; height: 2px; background: var(--gold); margin-bottom: 28px; }
 .lead { font-size: 18px; color: #b9c2d3; line-height: 1.55; margin: 0 0 30px; max-width: 600px; }
@@ -243,6 +250,8 @@ input[aria-invalid='true'] { border-color: var(--bad); }
   .topbar-inner { gap: 12px; padding: 0 14px; }
   .user-name, .live-weather .live-city { display: none; }
   .landing h1 { font-size: 40px; }
+  .landing-body { grid-template-columns: 1fr; }
+  .landing-art { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 .login-error { color: #ffb4ae; font-size: 14px; margin-top: 12px; }

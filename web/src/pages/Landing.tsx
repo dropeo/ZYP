@@ -23,6 +23,7 @@ export function Landing() {
         <Logo />
         <LiveClock />
       </header>
+      <div className="landing-body">
       <main className="landing-main">
         <h1>
           Banco digital com
@@ -56,6 +57,18 @@ export function Landing() {
           </ul>
         </details>
       </main>
+      <div className="landing-art" aria-hidden="true">
+        <div className="landing-card back" />
+        <div className="landing-card">
+          <Logo />
+          <span className="card-chip" />
+          <span className="card-num">•••• •••• •••• 2026</span>
+          <svg className="card-line" viewBox="0 0 300 60" preserveAspectRatio="none">
+            <path d="M0 48 L30 44 L60 46 L90 36 L120 38 L150 28 L180 31 L210 20 L240 23 L270 12 L300 8" />
+          </svg>
+        </div>
+      </div>
+      </div>
     </div>
   )
 }
