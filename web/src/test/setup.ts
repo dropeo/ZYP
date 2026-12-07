@@ -3,6 +3,6 @@ import { cleanup } from '@testing-library/react'
 import { afterEach } from 'vitest'
 
 // Os testes existentes verificam os textos em português
-localStorage.setItem('atlas.lang', 'pt')
+sessionStorage.setItem('atlas.lang', 'pt')
 
 afterEach(() => cleanup())

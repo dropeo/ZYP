@@ -7,10 +7,9 @@ export type Lang = 'pt' | 'en'
 const KEY = 'atlas.lang'
 const listeners = new Set<() => void>()
 
+// Cada visita abre em inglês; a troca para PT só dura enquanto o separador estiver aberto.
 function initial(): Lang {
-  const saved = localStorage.getItem(KEY)
-  if (saved === 'pt' || saved === 'en') return saved
-  return navigator.language.toLowerCase().startsWith('pt') ? 'pt' : 'en'
+  return sessionStorage.getItem(KEY) === 'pt' ? 'pt' : 'en'
 }
 
 let lang: Lang = initial()
@@ -20,7 +19,7 @@ export const getLang = () => lang
 
 export function setLang(next: Lang) {
   lang = next
-  localStorage.setItem(KEY, next)
+  sessionStorage.setItem(KEY, next)
   document.documentElement.lang = next === 'pt' ? 'pt-BR' : 'en'
   listeners.forEach((l) => l())
 }

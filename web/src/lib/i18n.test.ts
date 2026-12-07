@@ -4,10 +4,10 @@ import { apiError, getLang, reason, setLang, t, td } from './i18n'
 describe('i18n', () => {
   afterEach(() => setLang('pt'))
 
-  it('starts in Portuguese in tests and remembers the choice', () => {
+  it('starts in Portuguese in tests and keeps the choice for the tab', () => {
     expect(getLang()).toBe('pt')
     setLang('en')
-    expect(localStorage.getItem('atlas.lang')).toBe('en')
+    expect(sessionStorage.getItem('atlas.lang')).toBe('en')
     expect(document.documentElement.lang).toBe('en')
     expect(t('Entrar', 'Sign in')).toBe('Sign in')
   })
