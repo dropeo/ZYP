@@ -4,6 +4,7 @@ import { api, ApiError, type Me, type PayeeCheck, type Transfer } from '../lib/a
 import { eur, ibanGroups } from '../lib/format'
 import { isValidIban, normalizeIban } from '../lib/iban'
 import { useAsync } from '../lib/useAsync'
+import { reason, t, td } from '../lib/i18n'
 
 type Step = 'form' | 'review' | 'done'
 
@@ -15,13 +16,14 @@ interface Draft {
   description: string
 }
 
-const PAYEE_MESSAGE: Record<PayeeCheck['result'], string> = {
-  MATCH: 'O nome corresponde ao titular da conta.',
-  CLOSE_MATCH: 'O nome é parecido, mas não igual, ao do titular.',
-  NO_MATCH: 'O nome não corresponde ao titular desta conta. Confirme os dados antes de continuar.',
-  NOT_AVAILABLE: 'Não é possível confirmar o nome do titular em contas de outros bancos.',
-  INVALID_IBAN: 'IBAN inválido.',
-}
+const PAYEE_MESSAGE = (r: PayeeCheck['result']) =>
+  ({
+    MATCH: t('O nome corresponde ao titular da conta.', 'The name matches the account holder.'),
+    CLOSE_MATCH: t('O nome é parecido, mas não igual, ao do titular.', 'The name is close to, but not the same as, the holder’s.'),
+    NO_MATCH: t('O nome não corresponde ao titular desta conta. Confirme os dados antes de continuar.', 'The name does not match the holder of this account. Check the details before you continue.'),
+    NOT_AVAILABLE: t('Não é possível confirmar o nome do titular em contas de outros bancos.', 'The holder’s name cannot be confirmed for accounts at other banks.'),
+    INVALID_IBAN: t('IBAN inválido.', 'Invalid IBAN.'),
+  })[r]
 
 // Ícones desenhados num só traço, no lugar de emoji (que muda de cara em cada aparelho)
 const ICONS = {
@@ -63,7 +65,7 @@ export function TransferPage({ me, onDone }: { me: Me; onDone: () => void }) {
   const suggestions = useMemo(() => {
     const own = me.accounts
       .filter((a) => a.id !== draft.sourceAccountId)
-      .map((a) => ({ iban: a.iban, name: me.fullName, label: `${a.name} (sua)` }))
+      .map((a) => ({ iban: a.iban, name: me.fullName, label: `${td(a.name)} ${t('(sua)', '(yours)')}` }))
     const seen = new Set(own.map((o) => o.iban))
     const recent = (history.data ?? [])
       .filter((t) => {
@@ -84,12 +86,12 @@ export function TransferPage({ me, onDone }: { me: Me; onDone: () => void }) {
 
   const validate = () => {
     const errors: Record<string, string> = {}
-    if (!isValidIban(draft.destinationIban)) errors.destinationIban = 'IBAN inválido'
-    if (source && normalizeIban(draft.destinationIban) === source.iban) errors.destinationIban = 'É a conta de origem'
-    if (!draft.beneficiaryName.trim()) errors.beneficiaryName = 'Indique o nome do beneficiário'
-    if (!(amount > 0) || !/^\d+([.,]\d{1,2})?$/.test(draft.amount.trim())) errors.amount = 'Valor inválido'
-    else if (source && amount > source.balance) errors.amount = `Saldo disponível: ${eur(source.balance)}`
-    if (!draft.description.trim()) errors.description = 'Indique um descritivo'
+    if (!isValidIban(draft.destinationIban)) errors.destinationIban = t('IBAN inválido', 'Invalid IBAN')
+    if (source && normalizeIban(draft.destinationIban) === source.iban) errors.destinationIban = t('É a conta de origem', 'This is the source account')
+    if (!draft.beneficiaryName.trim()) errors.beneficiaryName = t('Indique o nome do beneficiário', 'Enter the beneficiary’s name')
+    if (!(amount > 0) || !/^\d+([.,]\d{1,2})?$/.test(draft.amount.trim())) errors.amount = t('Valor inválido', 'Invalid amount')
+    else if (source && amount > source.balance) errors.amount = `${t('Saldo disponível', 'Available balance')}: ${eur(source.balance)}`
+    if (!draft.description.trim()) errors.description = t('Indique um descritivo', 'Enter a reference')
     setFieldErrors(errors)
     return Object.keys(errors).length === 0
   }
@@ -132,7 +134,7 @@ export function TransferPage({ me, onDone }: { me: Me; onDone: () => void }) {
       onDone()
       setTimeout(() => window.dispatchEvent(new Event('atlas:refresh')), 1500)
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : 'Não foi possível concluir a transferência')
+      setError(e instanceof ApiError ? e.message : t('Não foi possível concluir a transferência', 'The transfer could not be completed'))
     } finally {
       setSending(false)
     }
@@ -147,28 +149,28 @@ export function TransferPage({ me, onDone }: { me: Me; onDone: () => void }) {
 
   return (
     <div className="page narrow">
-      <h1>Transferir</h1>
-      <ol className="steps" aria-label="Passos">
-        <li className={step === 'form' ? 'current' : 'past'}>Dados</li>
-        <li className={step === 'review' ? 'current' : step === 'done' ? 'past' : ''}>Confirmar</li>
-        <li className={step === 'done' ? 'current' : ''}>Concluído</li>
+      <h1>{t('Transferir', 'Transfer')}</h1>
+      <ol className="steps" aria-label={t('Passos', 'Steps')}>
+        <li className={step === 'form' ? 'current' : 'past'}>{t('Dados', 'Details')}</li>
+        <li className={step === 'review' ? 'current' : step === 'done' ? 'past' : ''}>{t('Confirmar', 'Confirm')}</li>
+        <li className={step === 'done' ? 'current' : ''}>{t('Concluído', 'Done')}</li>
       </ol>
 
       {step === 'form' && (
         <form className="card form" onSubmit={toReview} noValidate>
           <label>
-            Conta de origem
+            {t('Conta de origem', 'From account')}
             <select value={draft.sourceAccountId} onChange={(e) => set('sourceAccountId')(e.target.value)}>
               {me.accounts.map((a) => (
                 <option key={a.id} value={a.id} disabled={a.status !== 'ACTIVE'}>
-                  {a.name} · {eur(a.balance)}
+                  {td(a.name)} · {eur(a.balance)}
                 </option>
               ))}
             </select>
           </label>
 
           {suggestions.length > 0 && (
-            <div className="chips" aria-label="Destinatários frequentes">
+            <div className="chips" aria-label={t('Destinatários frequentes', 'Frequent recipients')}>
               {suggestions.map((s) => (
                 <button
                   type="button"
@@ -186,7 +188,7 @@ export function TransferPage({ me, onDone }: { me: Me; onDone: () => void }) {
           )}
 
           <label>
-            IBAN do destinatário
+            {t('IBAN do destinatário', 'Recipient IBAN')}
             <input
               name="iban"
               inputMode="text"
@@ -199,7 +201,7 @@ export function TransferPage({ me, onDone }: { me: Me; onDone: () => void }) {
             {fieldErrors.destinationIban && <span className="field-error">{fieldErrors.destinationIban}</span>}
           </label>
           <label>
-            Nome do beneficiário
+            {t('Nome do beneficiário', 'Beneficiary name')}
             <input
               name="beneficiary"
               autoComplete="off"
@@ -212,7 +214,7 @@ export function TransferPage({ me, onDone }: { me: Me; onDone: () => void }) {
           </label>
           <div className="row">
             <label className="grow">
-              Valor (€)
+              {t('Valor (€)', 'Amount (€)')}
               <input
                 name="amount"
                 inputMode="decimal"
@@ -224,7 +226,7 @@ export function TransferPage({ me, onDone }: { me: Me; onDone: () => void }) {
               {fieldErrors.amount && <span className="field-error">{fieldErrors.amount}</span>}
             </label>
             <label className="grow-2">
-              Descritivo
+              {t('Descritivo', 'Reference')}
               <input
                 name="description"
                 value={draft.description}
@@ -235,24 +237,24 @@ export function TransferPage({ me, onDone }: { me: Me; onDone: () => void }) {
               {fieldErrors.description && <span className="field-error">{fieldErrors.description}</span>}
             </label>
           </div>
-          <button className="button primary" type="submit">Continuar</button>
+          <button className="button primary" type="submit">{t('Continuar', 'Continue')}</button>
         </form>
       )}
 
       {step === 'review' && (
         <section className="card">
           <dl className="summary">
-            <dt>De</dt>
-            <dd>{source?.name} · {source && ibanGroups(source.iban)}</dd>
-            <dt>Para</dt>
+            <dt>{t('De', 'From')}</dt>
+            <dd>{td(source?.name)} · {source && ibanGroups(source.iban)}</dd>
+            <dt>{t('Para', 'To')}</dt>
             <dd>
               <strong>{draft.beneficiaryName.trim()}</strong>
               <br />
               {ibanGroups(draft.destinationIban)}
             </dd>
-            <dt>Valor</dt>
+            <dt>{t('Valor', 'Amount')}</dt>
             <dd className="big">{eur(amount)}</dd>
-            <dt>Descritivo</dt>
+            <dt>{t('Descritivo', 'Reference')}</dt>
             <dd>{draft.description.trim()}</dd>
           </dl>
 
@@ -260,12 +262,12 @@ export function TransferPage({ me, onDone }: { me: Me; onDone: () => void }) {
             <div className={`notice payee-${payee.result.toLowerCase()}`} role="status">
               <strong className="notice-title">
                 <Icon name={payee.result === 'MATCH' ? 'check' : payee.result === 'NO_MATCH' ? 'alert' : 'info'} />
-                Verificação do beneficiário
+                {t('Verificação do beneficiário', 'Payee check')}
               </strong>
-              <span>{PAYEE_MESSAGE[payee.result]}</span>
+              <span>{PAYEE_MESSAGE(payee.result)}</span>
               {payee.result === 'CLOSE_MATCH' && payee.suggestedName && (
                 <button className="link-button" onClick={() => set('beneficiaryName')(payee.suggestedName!)}>
-                  Usar “{payee.suggestedName}”
+                  {t('Usar', 'Use')} “{payee.suggestedName}”
                 </button>
               )}
             </div>
@@ -273,9 +275,9 @@ export function TransferPage({ me, onDone }: { me: Me; onDone: () => void }) {
 
           {error && <div className="notice error" role="alert">{error}</div>}
           <div className="row end">
-            <button className="button" onClick={() => setStep('form')} disabled={sending}>Alterar</button>
+            <button className="button" onClick={() => setStep('form')} disabled={sending}>{t('Alterar', 'Edit')}</button>
             <button className="button primary" onClick={confirm} disabled={sending} data-testid="confirm-transfer">
-              {sending ? 'Enviando…' : `Confirmar ${eur(amount)}`}
+              {sending ? t('Enviando…', 'Sending…') : `${t('Confirmar', 'Confirm')} ${eur(amount)}`}
             </button>
           </div>
         </section>
@@ -287,24 +289,24 @@ export function TransferPage({ me, onDone }: { me: Me; onDone: () => void }) {
             <Icon name={result.status === 'COMPLETED' ? 'check' : result.status === 'PENDING_REVIEW' ? 'clock' : 'x'} size={26} />
           </div>
           <h2>
-            {result.status === 'COMPLETED' && 'Transferência concluída'}
-            {result.status === 'PENDING_REVIEW' && 'Transferência em análise'}
-            {result.status === 'REJECTED' && 'Transferência não efetuada'}
+            {result.status === 'COMPLETED' && t('Transferência concluída', 'Transfer completed')}
+            {result.status === 'PENDING_REVIEW' && t('Transferência em análise', 'Transfer under review')}
+            {result.status === 'REJECTED' && t('Transferência não efetuada', 'Transfer not made')}
           </h2>
           <p>
-            {eur(result.amount)} para <strong>{result.beneficiaryName}</strong>
+            {eur(result.amount)} {t('para', 'to')} <strong>{result.beneficiaryName}</strong>
           </p>
           {result.status === 'PENDING_REVIEW' && (
-            <p className="muted">A equipe de segurança vai validar esta operação. O dinheiro só sai da conta depois da aprovação.</p>
+            <p className="muted">{t('A equipe de segurança vai validar esta operação. O dinheiro só sai da conta depois da aprovação.', 'The security team will check this payment. The money only leaves the account once it is approved.')}</p>
           )}
           {result.reasons.length > 0 && (
             <ul className="reasons">
-              {result.reasons.map((r) => <li key={r.code}>{r.label}</li>)}
+              {result.reasons.map((r) => <li key={r.code}>{reason(r)}</li>)}
             </ul>
           )}
           <div className="row center">
-            <Link className="button" to="/">Voltar ao início</Link>
-            <button className="button primary" onClick={restart}>Nova transferência</button>
+            <Link className="button" to="/">{t('Voltar ao início', 'Back to home')}</Link>
+            <button className="button primary" onClick={restart}>{t('Nova transferência', 'New transfer')}</button>
           </div>
         </section>
       )}

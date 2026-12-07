@@ -10,6 +10,7 @@ import { AccountPage } from './pages/AccountPage'
 import { TransferPage } from './pages/TransferPage'
 import { TransfersPage } from './pages/TransfersPage'
 import { AdminPage } from './pages/AdminPage'
+import { t, useLang } from './lib/i18n'
 
 type Session = { status: 'loading' } | { status: 'anonymous' } | { status: 'ready'; user: User }
 
@@ -49,7 +50,7 @@ function CustomerApp({ name }: { name: string }) {
   useEffect(() => {
     api<Me>('/api/me')
       .then(setMe)
-      .catch((e) => setError(e instanceof ApiError ? e.message : 'Erro ao carregar'))
+      .catch((e) => setError(e instanceof ApiError ? e.message : t('Erro ao carregar', 'Could not load')))
   }, [tick])
 
   const refresh = () => setTick((t) => t + 1)
@@ -71,6 +72,10 @@ function CustomerApp({ name }: { name: string }) {
 }
 
 export function App() {
+  const lang = useLang() // redesenha tudo quando o idioma muda
+  useEffect(() => {
+    document.title = t('Atlas · Banco Digital', 'Atlas · Digital Bank')
+  }, [lang])
   const session = useSession()
   if (session.status === 'loading') return <div className="boot" aria-busy="true" />
   if (session.status === 'anonymous') return <Landing />
@@ -89,7 +94,7 @@ export function App() {
       ) : roles.includes('customer') ? (
         <CustomerApp name={name} />
       ) : (
-        <div className="page"><div className="notice error">Este usuário não tem acesso ao Atlas.</div></div>
+        <div className="page"><div className="notice error">{t('Este usuário não tem acesso ao Atlas.', 'This user has no access to Atlas.')}</div></div>
       )}
     </BrowserRouter>
   )

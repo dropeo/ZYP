@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { clock } from '../lib/format'
 import { currentWeather, describe, type Weather } from '../lib/weather'
+import { t } from '../lib/i18n'
 
 const WEATHER_REFRESH_MS = 15 * 60 * 1000
 
@@ -36,8 +37,8 @@ export function LiveClock({ now: initial }: { now?: Date }) {
       role="status"
       aria-label={
         weather && condition
-          ? `${weather.city}, ${clock(now)}, ${weather.temperature} graus, ${condition.label}`
-          : `Hora local ${clock(now)}`
+          ? `${weather.city}, ${clock(now)}, ${weather.temperature} ${t('graus', 'degrees')}, ${condition.label}`
+          : `${t('Hora local', 'Local time')} ${clock(now)}`
       }
     >
       <span className="live-dot" aria-hidden="true" />

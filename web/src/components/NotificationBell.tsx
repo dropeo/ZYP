@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { api, type Inbox } from '../lib/api'
 import { dateTime } from '../lib/format'
+import { t, td } from '../lib/i18n'
 
 const POLL_MS = 15_000
 
@@ -50,7 +51,7 @@ export function NotificationBell() {
         className="icon-button"
         onClick={toggle}
         aria-expanded={open}
-        aria-label={unread ? `Notificações, ${unread} por ler` : 'Notificações'}
+        aria-label={unread ? t(`Notificações, ${unread} por ler`, `Notifications, ${unread} unread`) : t('Notificações', 'Notifications')}
       >
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
           <path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8" />
@@ -59,14 +60,14 @@ export function NotificationBell() {
         {unread > 0 && <span className="badge">{unread > 9 ? '9+' : unread}</span>}
       </button>
       {open && (
-        <div className="bell-panel" role="dialog" aria-label="Notificações">
-          <h3>Notificações</h3>
-          {!inbox?.items.length && <p className="muted">Sem notificações.</p>}
+        <div className="bell-panel" role="dialog" aria-label={t('Notificações', 'Notifications')}>
+          <h3>{t('Notificações', 'Notifications')}</h3>
+          {!inbox?.items.length && <p className="muted">{t('Sem notificações.', 'No notifications.')}</p>}
           <ul>
             {inbox?.items.map((n) => (
               <li key={n.id} className={`note note-${n.kind.toLowerCase()}`}>
-                <strong>{n.title}</strong>
-                <span>{n.body}</span>
+                <strong>{td(n.title)}</strong>
+                <span>{td(n.body)}</span>
                 <time>{dateTime(n.createdAt)}</time>
               </li>
             ))}

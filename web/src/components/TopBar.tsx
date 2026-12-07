@@ -2,6 +2,8 @@ import { NavLink } from 'react-router'
 import { logout, type Role } from '../lib/auth'
 import { LiveClock } from './LiveClock'
 import { NotificationBell } from './NotificationBell'
+import { LangSwitch } from './LangSwitch'
+import { t } from '../lib/i18n'
 
 export function Logo() {
   return (
@@ -21,14 +23,14 @@ export function TopBar({ name, role }: { name: string; role: Role }) {
     <header className="topbar">
       <div className="topbar-inner">
         <Logo />
-        <nav aria-label="Principal">
+        <nav aria-label={t('Principal', 'Main')}>
           {role === 'customer' ? (
             <>
               <NavLink to="/" end>
-                Início
+                {t('Início', 'Home')}
               </NavLink>
-              <NavLink to="/transferir">Transferir</NavLink>
-              <NavLink to="/transferencias">Histórico</NavLink>
+              <NavLink to="/transferir">{t('Transferir', 'Transfer')}</NavLink>
+              <NavLink to="/transferencias">{t('Histórico', 'History')}</NavLink>
             </>
           ) : (
             <NavLink to="/" end>
@@ -38,6 +40,7 @@ export function TopBar({ name, role }: { name: string; role: Role }) {
         </nav>
         <div className="topbar-right">
           <LiveClock />
+          <LangSwitch />
           {role === 'customer' && <NotificationBell />}
           <span className="user" title={name}>
             <span className="avatar" aria-hidden="true">
@@ -51,7 +54,7 @@ export function TopBar({ name, role }: { name: string; role: Role }) {
             <span className="user-name">{name.split(' ')[0]}</span>
           </span>
           <button className="link-button" onClick={logout}>
-            Sair
+            {t('Sair', 'Sign out')}
           </button>
         </div>
       </div>

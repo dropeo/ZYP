@@ -5,6 +5,7 @@
 // review with audit log and reconciliation. Data lives in localStorage.
 import type { Account, AdminAccount, AdminTransfer, AuditEntry, Movement, Notification, PayeeCheck, Transfer } from './api'
 import { isValidIban, normalizeIban } from './iban'
+import { t, td } from './i18n'
 
 const KEY = 'atlas.demo.v4' // v4: Ana with about €650k and higher transfer limits
 const LIMITS = { reviewAbove: 20000, newBeneficiaryReviewAbove: 1000, dailyLimit: 50000, velocityMax: 5, velocityWindowMs: 600_000 }
@@ -157,8 +158,8 @@ function createTransfer(db: Db, user: string, b: { sourceAccountId: string; dest
 
 function statement(acc: Acc, month: string) {
   const rows = acc.movements.filter((m) => m.bookedAt.slice(0, 7) === month)
-  const lines = ['Data;Descrição;Contraparte;Valor;Saldo', ...rows.map((m) => [m.bookedAt.slice(0, 10), m.description, m.counterparty ?? '', m.amount.toFixed(2), m.balanceAfter.toFixed(2)].join(';'))]
-  return new Response('﻿' + `Extrato Atlas · ${acc.name} · ${acc.iban} · ${month}\n` + lines.join('\n'), { headers: { 'Content-Type': 'text/csv; charset=utf-8' } })
+  const lines = [t('Data;Descrição;Contraparte;Valor;Saldo', 'Date;Description;Counterparty;Amount;Balance'), ...rows.map((m) => [m.bookedAt.slice(0, 10), td(m.description), td(m.counterparty ?? ''), m.amount.toFixed(2), m.balanceAfter.toFixed(2)].join(';'))]
+  return new Response('﻿' + `${t('Extrato Atlas', 'Atlas statement')} · ${td(acc.name)} · ${acc.iban} · ${month}\n` + lines.join('\n'), { headers: { 'Content-Type': 'text/csv; charset=utf-8' } })
 }
 
 function route(db: Db, user: string, method: string, url: URL, body: Record<string, unknown>): unknown {

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { MonthTotals } from '../lib/api'
 import { eur, eurRound, monthLong, monthShort } from '../lib/format'
+import { t } from '../lib/i18n'
 
 const W = 640
 const H = 220
@@ -35,11 +36,11 @@ export function MonthlyChart({ data }: { data: MonthTotals[] }) {
   return (
     <figure className="chart">
       <div className="chart-legend" aria-hidden="true">
-        <span><i style={{ background: IN }} />Entradas</span>
-        <span><i style={{ background: OUT }} />Saídas</span>
+        <span><i style={{ background: IN }} />{t('Entradas', 'Money in')}</span>
+        <span><i style={{ background: OUT }} />{t('Saídas', 'Money out')}</span>
       </div>
       <div className="chart-plot">
-        <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Entradas e saídas por mês">
+        <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={t('Entradas e saídas por mês', 'Money in and out by month')}>
           {ticks.map((t) => (
             <g key={t}>
               <line x1={PAD.left} x2={W - PAD.right} y1={y(t)} y2={y(t)} className="grid" />
@@ -66,7 +67,7 @@ export function MonthlyChart({ data }: { data: MonthTotals[] }) {
                   onMouseEnter={() => setHover(i)}
                   onMouseLeave={() => setHover(null)}
                 >
-                  <title>{`${monthLong(d.month)}: entradas ${eur(d.moneyIn)}, saídas ${eur(d.moneyOut)}`}</title>
+                  <title>{`${monthLong(d.month)}: ${t('entradas', 'in')} ${eur(d.moneyIn)}, ${t('saídas', 'out')} ${eur(d.moneyOut)}`}</title>
                 </rect>
               </g>
             )
@@ -80,9 +81,9 @@ export function MonthlyChart({ data }: { data: MonthTotals[] }) {
             role="presentation"
           >
             <strong>{monthLong(active.month)}</strong>
-            <span><i style={{ background: IN }} />Entradas <b>{eur(active.moneyIn)}</b></span>
-            <span><i style={{ background: OUT }} />Saídas <b>{eur(active.moneyOut)}</b></span>
-            <span className="net">Saldo do mês <b>{eur(active.moneyIn - active.moneyOut)}</b></span>
+            <span><i style={{ background: IN }} />{t('Entradas', 'Money in')} <b>{eur(active.moneyIn)}</b></span>
+            <span><i style={{ background: OUT }} />{t('Saídas', 'Money out')} <b>{eur(active.moneyOut)}</b></span>
+            <span className="net">{t('Saldo do mês', 'Net for the month')} <b>{eur(active.moneyIn - active.moneyOut)}</b></span>
           </div>
         )}
       </div>

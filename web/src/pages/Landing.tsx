@@ -2,22 +2,24 @@ import { useEffect, useRef, useState } from 'react'
 import { demoLogin, login } from '../lib/auth'
 import { LiveClock } from '../components/LiveClock'
 import { Logo } from '../components/TopBar'
+import { LangSwitch } from '../components/LangSwitch'
+import { t } from '../lib/i18n'
 
 const IS_DEMO = import.meta.env.VITE_DEMO === 'true'
 
-// Do mais simples ao mais alto; o clique traz o seguinte de trás do baralho
-const CARDS = [
-  { id: 'atlas', tier: 'Atlas' },
-  { id: 'prata', tier: 'Prata' },
-  { id: 'ouro', tier: 'Ouro' },
-  { id: 'zenith', tier: 'Zenith' },
-  { id: 'nuvem', tier: 'Nuvem' },
+// Nuvem à frente; depois do mais simples ao mais alto. O clique traz o seguinte de trás do baralho
+const CARDS: { id: string; tier: [string, string] }[] = [
+  { id: 'nuvem', tier: ['Nuvem', 'Cloud'] },
+  { id: 'atlas', tier: ['Atlas', 'Atlas'] },
+  { id: 'prata', tier: ['Prata', 'Silver'] },
+  { id: 'ouro', tier: ['Ouro', 'Gold'] },
+  { id: 'zenith', tier: ['Zenith', 'Zenith'] },
 ]
 
-const DEMO = [
-  { user: 'ana', role: 'Cliente', note: 'Conta corrente e poupança, com uma transferência à espera de análise' },
-  { user: 'bruno', role: 'Cliente', note: 'Conta corrente' },
-  { user: 'helena', role: 'Backoffice', note: 'Aprova ou recusa transferências retidas, bloqueia contas, vê a auditoria' },
+const DEMO: { user: string; role: [string, string]; note: [string, string] }[] = [
+  { user: 'ana', role: ['Cliente', 'Customer'], note: ['Conta corrente e poupança, com uma transferência à espera de análise', 'Current and savings accounts, with a transfer awaiting review'] },
+  { user: 'bruno', role: ['Cliente', 'Customer'], note: ['Conta corrente', 'Current account'] },
+  { user: 'helena', role: ['Backoffice', 'Back office'], note: ['Aprova ou recusa transferências retidas, bloqueia contas, vê a auditoria', 'Approves or declines held transfers, freezes accounts, reads the audit log'] },
 ]
 
 // Inclinação 3D que segue o cursor: uma mola por eixo, interrompível a qualquer momento
@@ -89,26 +91,29 @@ export function Landing() {
     <div className="landing">
       <header className="landing-top">
         <Logo />
-        <LiveClock />
+        <div className="landing-tools">
+          <LangSwitch />
+          <LiveClock />
+        </div>
       </header>
       <div className="landing-body">
       <main className="landing-main">
         <h1>
-          Banco digital com
+          {t('Banco digital com', 'Digital banking with')}
           <br />
-          controle de risco em tempo real.
+          {t('controle de risco em tempo real.', 'real-time risk control.')}
         </h1>
         <p className="lead">
-          Contas, transferências e extratos num só lugar, com cada movimento verificado antes de sair.
+          {t('Contas, transferências e extratos num só lugar, com cada movimento verificado antes de sair.', 'Accounts, transfers and statements in one place, with every payment checked before it leaves.')}
         </p>
         <button className="button primary large" onClick={IS_DEMO ? () => demoLogin('ana') : start} disabled={state === 'busy'}>
-          {state === 'busy' ? 'Abrindo…' : 'Entrar'}
+          {state === 'busy' ? t('Abrindo…', 'Opening…') : t('Entrar', 'Sign in')}
         </button>
         {state === 'error' && (
-          <p className="login-error" role="alert">O serviço de autenticação ainda está iniciando. Tente novamente dentro de instantes.</p>
+          <p className="login-error" role="alert">{t('O serviço de autenticação ainda está iniciando. Tente novamente dentro de instantes.', 'The sign-in service is still starting. Please try again in a moment.')}</p>
         )}
         <details className="demo-users">
-          <summary title="Perfis de demonstração" aria-label="Perfis de demonstração">
+          <summary title={t('Perfis de demonstração', 'Demo profiles')} aria-label={t('Perfis de demonstração', 'Demo profiles')}>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5" /><circle cx="17.5" cy="9" r="2.5" /><path d="M16.5 14.6c2.6.2 4.4 1.9 5 4.9" /></svg>
           </summary>
           <ul>
@@ -119,7 +124,7 @@ export function Landing() {
                 ) : (
                   <span><code>{d.user}</code> / <code>atlas2026</code></span>
                 )}
-                <span className="muted small">{d.role} · {d.note}</span>
+                <span className="muted small">{t(...d.role)} · {t(...d.note)}</span>
               </li>
             ))}
           </ul>
@@ -146,7 +151,7 @@ export function Landing() {
                 </svg>
                 <div className="card-top">
                   <Logo />
-                  <span className="card-tier">{c.tier}</span>
+                  <span className="card-tier">{t(...c.tier)}</span>
                 </div>
                 <div className="card-mid">
                   <span className="card-chip" />

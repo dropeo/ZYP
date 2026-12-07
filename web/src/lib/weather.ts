@@ -1,4 +1,5 @@
 import { nearestCity } from './cities'
+import { t } from './i18n'
 
 // Tempo atual via Open-Meteo (sem chave de API). Se o browser não partilhar a localização,
 // mostra o Porto. Nenhum dado é enviado para os servidores do Atlas.
@@ -19,15 +20,15 @@ interface Condition {
 
 /** Códigos WMO usados pelo Open-Meteo. */
 export function describe(code: number, isDay = true): Condition {
-  if (code === 0) return { label: 'Céu limpo', icon: isDay ? '☀' : '☾' }
-  if (code <= 2) return { label: 'Pouco nublado', icon: isDay ? '⛅' : '☾' }
-  if (code === 3) return { label: 'Nublado', icon: '☁' }
-  if (code === 45 || code === 48) return { label: 'Nevoeiro', icon: '≋' }
-  if (code >= 51 && code <= 57) return { label: 'Chuvisco', icon: '☂' }
-  if ((code >= 61 && code <= 67) || (code >= 80 && code <= 82)) return { label: 'Chuva', icon: '☂' }
-  if ((code >= 71 && code <= 77) || code === 85 || code === 86) return { label: 'Neve', icon: '❄' }
-  if (code >= 95) return { label: 'Trovoada', icon: 'ϟ' }
-  return { label: 'Sem dados', icon: '·' }
+  if (code === 0) return { label: t('Céu limpo', 'Clear sky'), icon: isDay ? '☀' : '☾' }
+  if (code <= 2) return { label: t('Pouco nublado', 'Partly cloudy'), icon: isDay ? '⛅' : '☾' }
+  if (code === 3) return { label: t('Nublado', 'Cloudy'), icon: '☁' }
+  if (code === 45 || code === 48) return { label: t('Nevoeiro', 'Fog'), icon: '≋' }
+  if (code >= 51 && code <= 57) return { label: t('Chuvisco', 'Drizzle'), icon: '☂' }
+  if ((code >= 61 && code <= 67) || (code >= 80 && code <= 82)) return { label: t('Chuva', 'Rain'), icon: '☂' }
+  if ((code >= 71 && code <= 77) || code === 85 || code === 86) return { label: t('Neve', 'Snow'), icon: '❄' }
+  if (code >= 95) return { label: t('Trovoada', 'Thunderstorm'), icon: 'ϟ' }
+  return { label: t('Sem dados', 'No data'), icon: '·' }
 }
 
 type Coords = { latitude: number; longitude: number }

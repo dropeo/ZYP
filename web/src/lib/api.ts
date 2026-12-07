@@ -1,5 +1,6 @@
 import { userManager } from './auth'
 import { demoFetch } from './demo'
+import { apiError, t } from './i18n'
 
 export const DEMO = import.meta.env.VITE_DEMO === 'true'
 
@@ -25,7 +26,7 @@ async function request(path: string, init: RequestInit = {}): Promise<Response> 
   if (res.status === 401) {
     await userManager.removeUser()
     await userManager.signinRedirect()
-    throw new ApiError(401, 'UNAUTHORIZED', 'Sessão expirada')
+    throw new ApiError(401, 'UNAUTHORIZED', apiError('UNAUTHORIZED', 'Sessão expirada'))
   }
   if (!res.ok) {
     let problem: { code?: string; detail?: string; fields?: Record<string, string> } = {}
@@ -34,7 +35,7 @@ async function request(path: string, init: RequestInit = {}): Promise<Response> 
     } catch {
       /* resposta sem corpo */
     }
-    throw new ApiError(res.status, problem.code ?? 'ERROR', problem.detail ?? 'Não foi possível concluir o pedido', problem.fields)
+    throw new ApiError(res.status, problem.code ?? 'ERROR', apiError(problem.code ?? 'ERROR', problem.detail ?? t('Não foi possível concluir o pedido', 'The request could not be completed')), problem.fields)
   }
   return res
 }
